@@ -314,11 +314,11 @@ export const register: Register = on => {
         redraw()
       }
       let n = 0
-      // number keys 1-9 toggle the first nine rows on view
+      // number keys 1-9 toggle the first nine rows on view; the label shows the key, later rows are padded to line up
       const pick = (k: string) => {
         n += 1
 
-        return <Button key={`pick-${k}`} label={picked.has(k) ? '☑' : '☐'} hotkey={n <= 9 ? String(n) : undefined} plain onPress={() => toggle(picked, k)} />
+        return <Button key={`pick-${k}`} label={`${n <= 9 ? n : ' '}${picked.has(k) ? '☑' : '☐'}`} hotkey={n <= 9 ? String(n) : undefined} plain onPress={() => toggle(picked, k)} />
       }
       const cur = replies[age] ?? []
 
@@ -342,9 +342,20 @@ export const register: Register = on => {
         )
       }
 
+      // unpicked text is dim so the picked stands out; a code paragraph stays at full strength
+      const splitBtn = (i: number, k: string, isSplit: boolean) => (
+        <Box flexShrink={0}>
+          <Button key={`split-${i}`} label={isSplit ? '[join]' : '[split]'} plain dimColor onPress={() => { for (const x of [...picked]) if (x === k || x.startsWith(`${k}.`)) picked.delete(x); toggle(split, k) }} />
+        </Box>
+      )
+
       return (
         <Box flexDirection="column">
-          <Input key="note" label="Note" placeholder="comment on the picked parts, Enter quotes them into the prompt" value="" submitLabel="quote" onSubmit={send} />
+          <Box flexDirection="row" columnGap={1}>
+            <Text dimColor>{`reply ${age + 1}/${replies.length}${age === 0 ? ' (latest)' : ''}, ${picked.size} picked`}</Text>
+            {age + 1 < replies.length ? <Button key="older" label="[older]" plain onPress={() => { age += 1; redraw() }} /> : null}
+            {age > 0 ? <Button key="newer" label="[newer]" plain onPress={() => { age -= 1; redraw() }} /> : null}
+          </Box>
           <Box flexDirection="row" columnGap={1} flexWrap="wrap">
             <Button key="act-copy" label="[Copy picked]" plain onPress={() => void copyPicked()} />
             <Button key="act-quote" label="[Quote to prompt]" plain onPress={() => void send('')} />
@@ -353,24 +364,23 @@ export const register: Register = on => {
             <Button key="sel-text" label="[all text]" plain dimColor onPress={() => selectAll('text')} />
             <Button key="sel-none" label="[clear]" plain dimColor onPress={() => selectAll('none')} />
           </Box>
-          <Box flexDirection="row" columnGap={1}>
-            <Text dimColor>{`reply ${age + 1}/${replies.length}${age === 0 ? ' (latest)' : ''}, ${picked.size} picked`}</Text>
-            {age + 1 < replies.length ? <Button key="older" label="[older]" plain onPress={() => { age += 1; redraw() }} /> : null}
-            {age > 0 ? <Button key="newer" label="[newer]" plain onPress={() => { age -= 1; redraw() }} /> : null}
-          </Box>
           {cur.map((p, i) => {
             const k = `${age}.${i}`
             const ss = sentences(p)
+            const canSplit = !/^\s*(```|~~~)/.test(p) && ss.length > 1
             const isSplit = split.has(k) && ss.length > 1
 
             return (
-              <Box key={`p${i}`} flexDirection="column">
+              <Box key={`p${i}`} flexDirection="column" marginBottom={1}>
                 {isSplit ? (
                   <Box flexDirection="column">
                     {ss.map((s, j) => (
                       <Box key={`s${j}`} flexDirection="row" columnGap={1}>
                         {pick(`${k}.${j}`)}
-                        <Text>{s}</Text>
+                        <Box flexGrow={1} flexShrink={1}>
+                          <Text dimColor={!picked.has(`${k}.${j}`)}>{s}</Text>
+                        </Box>
+                        {j === 0 && canSplit ? splitBtn(i, k, true) : null}
                       </Box>
                     ))}
                   </Box>
@@ -378,17 +388,16 @@ export const register: Register = on => {
                   <Box flexDirection="row" columnGap={1}>
                     {pick(k)}
                     {isCode(p) ? <Text color={COPY_COLOR}>code</Text> : null}
-                    <Markdown key={`m${i}`} text={p} />
+                    <Box flexGrow={1} flexShrink={1}>
+                      <Markdown key={`m${i}`} text={p} dimColor={!isCode(p) && !picked.has(k)} />
+                    </Box>
+                    {canSplit ? splitBtn(i, k, false) : null}
                   </Box>
                 )}
-                {!/^\s*(```|~~~)/.test(p) && ss.length > 1 ? (
-                  <Box marginLeft={4}>
-                    <Button key={`split-${i}`} label={isSplit ? '[whole paragraph]' : '[split into sentences]'} plain dimColor onPress={() => { for (const x of [...picked]) if (x === k || x.startsWith(`${k}.`)) picked.delete(x); toggle(split, k) }} />
-                  </Box>
-                ) : null}
               </Box>
             )
           })}
+          <Input key="note" label="Note" placeholder="comment on the picked parts, Enter quotes them into the prompt" value="" submitLabel="quote" onSubmit={send} />
         </Box>
       )
     } catch (err) {

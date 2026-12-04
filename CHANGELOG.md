@@ -3,6 +3,15 @@
 All notable changes to this project are recorded here, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.7] - 2026-12-04
+
+### Changed
+
+- The `/quote` Pick pane reads in the order of use: the reply line with `[older]`/`[newer]`, the action buttons, the paragraphs, and the note field last.
+- `[split]` / `[join]` sits at the end of the paragraph's row and replaces the separate `[split into sentences]` / `[whole paragraph]` line. Picks of that paragraph are still cleared when it flips.
+- A blank line separates paragraphs, none between the sentences of a split paragraph.
+- Unpicked prose and sentences are dim; picked ones and code paragraphs are drawn at full strength.
+
 ## [0.2.6] - 2026-11-27
 
 ### Fixed

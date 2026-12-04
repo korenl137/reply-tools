@@ -314,11 +314,11 @@ export const register: Register = on => {
         redraw()
       }
       let n = 0
-      // number keys 1-9 toggle the first nine rows on view; the label shows the key, later rows are padded to line up
+      // number keys 1-9 toggle the first nine rows on view; a plain Button draws its hotkey itself (`1: ☐`)
       const pick = (k: string) => {
         n += 1
 
-        return <Button key={`pick-${k}`} label={`${n <= 9 ? n : ' '}${picked.has(k) ? '☑' : '☐'}`} hotkey={n <= 9 ? String(n) : undefined} plain onPress={() => toggle(picked, k)} />
+        return <Button key={`pick-${k}`} label={picked.has(k) ? '☑' : '☐'} hotkey={n <= 9 ? String(n) : undefined} plain onPress={() => toggle(picked, k)} />
       }
       const cur = replies[age] ?? []
 
@@ -342,7 +342,6 @@ export const register: Register = on => {
         )
       }
 
-      // unpicked text is dim so the picked stands out; a code paragraph stays at full strength
       const splitBtn = (i: number, k: string, isSplit: boolean) => (
         <Box flexShrink={0}>
           <Button key={`split-${i}`} label={isSplit ? '[join]' : '[split]'} plain dimColor onPress={() => { for (const x of [...picked]) if (x === k || x.startsWith(`${k}.`)) picked.delete(x); toggle(split, k) }} />
@@ -367,7 +366,7 @@ export const register: Register = on => {
           {cur.map((p, i) => {
             const k = `${age}.${i}`
             const ss = sentences(p)
-            const canSplit = !/^\s*(```|~~~)/.test(p) && ss.length > 1
+            const canSplit = !isCode(p) && ss.length > 1
             const isSplit = split.has(k) && ss.length > 1
 
             return (
@@ -389,6 +388,7 @@ export const register: Register = on => {
                     {pick(k)}
                     {isCode(p) ? <Text color={COPY_COLOR}>code</Text> : null}
                     <Box flexGrow={1} flexShrink={1}>
+                      {/* unpicked prose is dim so the picked stands out; a code paragraph stays at full strength */}
                       <Markdown key={`m${i}`} text={p} dimColor={!isCode(p) && !picked.has(k)} />
                     </Box>
                     {canSplit ? splitBtn(i, k, false) : null}

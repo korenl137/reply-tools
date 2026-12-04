@@ -52,9 +52,9 @@ Windows WSL and mobile clipboard delivery still need a check on those clients.
 
 Version 0.2.7 (2026-12-04) changes the `/quote` Pick pane for reading (hooks/register.tsx, tests/register.test.tsx, plugin.json, marketplace.json, CHANGELOG.md).
 Order is now reply line, action buttons, paragraphs, note field last.
-Checkbox labels carry the digit key (`1☐`), rows past nine are padded.
+Checkbox labels stay `☐`/`☑`: a plain Button already draws its hotkey as `1: ☐` (Claude Code's Button declaration), so a digit in the label would show twice; a first draft added one and was reverted after review.
 `[split]`/`[join]` replaces the separate line and keeps its key `split-N` and its clearing of picks.
 Paragraphs get `marginBottom` 1; unpicked prose, in a `Markdown` (its `dimColor` prop) or a sentence `Text`, is dim; a fenced paragraph is never dimmed.
-Checks: `claude plugin validate` and `claude plugin test` pass (49 tests, 4 new); each of these broken once failed a test and was restored: note first, buttons before the reply line, hotkey in the label, picks kept on split, old split label, paragraph margin, prose dim off, code dimmed, sentence dim off; tsc 5.6.3 reports only the two existing `.ts` import-path errors.
+Checks: `claude plugin validate` and `claude plugin test` pass (50 tests, 5 new); each of these broken once failed a test and was restored: note first, buttons before the reply line, picks kept on split, old split label, paragraph margin, prose dim off, code dimmed, sentence dim off; tsc 5.6.3 reports only the two existing `.ts` import-path errors.
 The tests read the mounted tree, not a terminal.
-Not seen natively: no native session was run, so the drawn order, the dim contrast on real themes, the inline button's position next to a long wrapped paragraph and the hotkey label alignment are unverified.
+Not seen natively: no native session was run, so the drawn order, the dim contrast on real themes, the inline button's position next to a long wrapped paragraph and the drawn hotkey prefix (`1: `) are unverified.

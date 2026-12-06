@@ -26,6 +26,7 @@ If you use the separate reply-comment mod, disable it, or each reply is drawn tw
 ## Limits
 
 - The quote buttons and copy buttons need a fullscreen terminal, the only place a plugin receives clicks. Elsewhere only the `/quote` command is available.
+- With prismantis installed, list `reply-tools@reply-tools` before `prismantis@prismantis` in `enabledPlugins` in `settings.json`. prismantis draws a reply without passing it on, so when it comes first the quote buttons and the copy row never appear. On 2026-12-06 an alphabetically sorted `enabledPlugins` hid them in every session; restoring the order and starting a new session brought them back.
 - On a terminal narrower than 144 columns the `/quote` pane is not placed automatically (observed in Claude Code 2.1.3x).
 - `/quote toggle` opens or closes the pane, for a launcher that wants a single button.
 - A shell block with prompts loses heredoc bodies and multi-line quoted strings, because those lines carry no prompt. Copy such a block by selecting it, or use a block without prompts.
